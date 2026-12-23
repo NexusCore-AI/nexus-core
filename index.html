@@ -3,59 +3,166 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEXUS CORE // SYSTEM</title>
+<title>NEXUS CORE // v2.0</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #000; color: #e0e0e0; font-family: monospace; padding: 20px; display: flex; flex-direction: column; min-height: 100vh; }
-  .box { border: 1px solid #222; background: #050505; padding: 20px; max-width: 720px; width: 100%; margin: 0 auto; }
-  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; padding-bottom: 15px; margin-bottom: 20px; }
-  .title { font-size: 20px; font-weight: bold; color: #fff; letter-spacing: 2px; }
-  .status { font-size: 12px; color: #888; border: 1px solid #333; padding: 4px 8px; }
-  .log { background: #000; border: 1px solid #1a1a1a; padding: 15px; height: 220px; overflow-y: auto; font-size: 13px; line-height: 1.6; color: #aaa; margin-bottom: 15px; }
+  body { background: #000; color: #e0e0e0; font-family: monospace; padding: 15px; display: flex; justify-content: center; }
+  .box { border: 1px solid #222; background: #050505; padding: 18px; max-width: 760px; width: 100%; }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; padding-bottom: 12px; margin-bottom: 15px; }
+  .title { font-size: 18px; font-weight: bold; color: #fff; letter-spacing: 2px; }
+  .status { font-size: 11px; color: #888; border: 1px solid #333; padding: 4px 8px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+  .tab { background: #000; color: #888; border: 1px solid #222; padding: 8px 12px; cursor: pointer; font-family: monospace; font-size: 12px; }
+  .tab.active { background: #fff; color: #000; font-weight: bold; border-color: #fff; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .log { background: #000; border: 1px solid #1a1a1a; padding: 12px; height: 200px; overflow-y: auto; font-size: 12px; line-height: 1.6; color: #aaa; margin-bottom: 12px; }
   .log div span { color: #fff; }
-  .controls { display: flex; gap: 10px; }
-  input { flex: 1; background: #000; border: 1px solid #333; color: #fff; padding: 10px; font-family: monospace; outline: none; }
-  input:focus { border-color: #666; }
-  button { background: #fff; color: #000; border: none; padding: 10px 18px; font-family: monospace; font-weight: bold; cursor: pointer; }
-  button:hover { background: #ccc; }
+  .row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  input, select, textarea { background: #000; border: 1px solid #333; color: #fff; padding: 9px; font-family: monospace; font-size: 13px; outline: none; width: 100%; }
+  input:focus, textarea:focus { border-color: #777; }
+  button.action { background: #fff; color: #000; border: none; padding: 10px 16px; font-family: monospace; font-weight: bold; cursor: pointer; font-size: 13px; }
+  button.action:hover { background: #ccc; }
+  .out { background: #000; border: 1px dashed #333; padding: 10px; color: #fff; font-size: 12px; margin-top: 10px; word-break: break-all; min-height: 40px; }
 </style>
 </head>
 <body>
   <div class="box">
     <div class="header">
-      <div class="title">NEXUS CORE</div>
+      <div class="title">NEXUS CORE v2.0</div>
       <div class="status" id="clock">ONLINE // 00:00:00</div>
     </div>
-    <div class="log" id="log">
-      <div><span>[SYSTEM]</span> Core initialized. Repository active.</div>
-      <div><span>[NODE]</span> Operator linked. Awaiting directives...</div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="openTab('term', this)">TERMINAL</button>
+      <button class="tab" onclick="openTab('lp', this)">MC: LUCKPERMS</button>
+      <button class="tab" onclick="openTab('dc', this)">DISCORD JSON</button>
+      <button class="tab" onclick="openTab('crypt', this)">CIPHER VAULT</button>
     </div>
-    <div class="controls">
-      <input type="text" id="cmd" placeholder="Введите команду (help, clear, ping)..." onkeydown="if(event.key==='Enter') run()">
-      <button onclick="run()">EXEC</button>
+
+    <!-- TERMINAL -->
+    <div id="term" class="panel active">
+      <div class="log" id="log">
+        <div><span>[SYSTEM]</span> Core v2.0 loaded. 3 modules mounted.</div>
+        <div><span>[NODE]</span> Ready for directives.</div>
+      </div>
+      <div class="row" style="flex-wrap:nowrap;">
+        <input type="text" id="cmd" placeholder="Команда (help, clear, ping, time)..." onkeydown="if(event.key==='Enter') run()">
+        <button class="action" onclick="run()">EXEC</button>
+      </div>
+    </div>
+
+    <!-- LUCKPERMS -->
+    <div id="lp" class="panel">
+      <div class="row">
+        <select id="lpType">
+          <option value="group">Добавить в группу (parent set)</option>
+          <option value="prefix">Установить префикс (meta setprefix)</option>
+          <option value="perm">Выдать право (permission set)</option>
+        </select>
+      </div>
+      <div class="row">
+        <input type="text" id="lpUser" placeholder="Ник игрока (например: HUELO)">
+        <input type="text" id="lpVal" placeholder="Группа / Префикс / Право (например: SYSADMIN)">
+      </div>
+      <button class="action" onclick="genLP()">СГЕНЕРИРОВАТЬ И СКОПИРОВАТЬ</button>
+      <div class="out" id="lpOut">Результат появится здесь...</div>
+    </div>
+
+    <!-- DISCORD JSON -->
+    <div id="dc" class="panel">
+      <div class="row"><input type="text" id="dcTitle" placeholder="Заголовок Embed"></div>
+      <div class="row"><textarea id="dcDesc" rows="3" placeholder="Основной текст сообщения"></textarea></div>
+      <button class="action" onclick="genDC()">СОБРАТЬ JSON И СКОПИРОВАТЬ</button>
+      <div class="out" id="dcOut">{"embeds": []}</div>
+    </div>
+
+    <!-- CIPHER -->
+    <div id="crypt" class="panel">
+      <div class="row"><input type="password" id="cKey" placeholder="Секретный ключ"></div>
+      <div class="row"><textarea id="cText" rows="3" placeholder="Текст или токен для шифрования/расшифровки"></textarea></div>
+      <div class="row">
+        <button class="action" onclick="xorCrypt(true)">ЗАШИФРОВАТЬ</button>
+        <button class="action" onclick="xorCrypt(false)">РАСШИФРОВАТЬ</button>
+      </div>
+      <div class="out" id="cOut">Ожидание ввода...</div>
     </div>
   </div>
-  <script>
-    setInterval(() => {
-      document.getElementById('clock').innerText = 'ONLINE // ' + new Date().toTimeString().split(' ')[0];
-    }, 1000);
-    function addLog(tag, text) {
-      const l = document.getElementById('log');
-      l.innerHTML += `<div><span>[${tag}]</span> ${text}</div>`;
-      l.scrollTop = l.scrollHeight;
+
+<script>
+  setInterval(() => {
+    document.getElementById('clock').innerText = 'ONLINE // ' + new Date().toTimeString().split(' ')[0];
+  }, 1000);
+
+  function openTab(id, el) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+  }
+
+  function addLog(tag, text) {
+    const l = document.getElementById('log');
+    l.innerHTML += `<div><span>[${tag}]</span> ${text}</div>`;
+    l.scrollTop = l.scrollHeight;
+  }
+
+  function run() {
+    const inp = document.getElementById('cmd');
+    const v = inp.value.trim();
+    if (!v) return;
+    addLog('OP', v);
+    inp.value = '';
+    if (v === 'clear') document.getElementById('log').innerHTML = '';
+    else if (v === 'help') addLog('SYS', 'Команды: ping, status, time, clear');
+    else if (v === 'ping') addLog('SYS', 'PONG // Latency 1ms');
+    else if (v === 'status') addLog('SYS', 'Modules: TERMINAL, LUCKPERMS, DISCORD, CIPHER [OK]');
+    else if (v === 'time') addLog('SYS', new Date().toLocaleString());
+    else addLog('CORE', 'Неизвестная директива. Введите help.');
+  }
+
+  function genLP() {
+    const t = document.getElementById('lpType').value;
+    const u = document.getElementById('lpUser').value.trim() || 'Player';
+    const v = document.getElementById('lpVal').value.trim() || 'default';
+    let cmd = '';
+    if (t === 'group') cmd = `/lp user ${u} parent set ${v}`;
+    if (t === 'prefix') cmd = `/lp user ${u} meta setprefix 100 "&8[&f${v}&8] "`;
+    if (t === 'perm') cmd = `/lp user ${u} permission set ${v} true`;
+    document.getElementById('lpOut').innerText = cmd;
+    navigator.clipboard.writeText(cmd);
+  }
+
+  function genDC() {
+    const obj = {
+      embeds: [{
+        title: document.getElementById('dcTitle').value || "NEXUS SYSTEM",
+        description: document.getElementById('dcDesc').value || "Status: Online",
+        color: 0
+      }]
+    };
+    const res = JSON.stringify(obj, null, 2);
+    document.getElementById('dcOut').innerText = res;
+    navigator.clipboard.writeText(res);
+  }
+
+  function xorCrypt(enc) {
+    const key = document.getElementById('cKey').value;
+    const txt = document.getElementById('cText').value;
+    if (!key || !txt) return;
+    try {
+      const raw = enc ? unescape(encodeURIComponent(txt)) : atob(txt);
+      let out = '';
+      for (let i = 0; i < raw.length; i++) {
+        out += String.fromCharCode(raw.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+      }
+      const res = enc ? btoa(out) : decodeURIComponent(escape(out));
+      document.getElementById('cOut').innerText = res;
+      navigator.clipboard.writeText(res);
+    } catch (e) {
+      document.getElementById('cOut').innerText = 'Ошибка ключа или формата данных';
     }
-    function run() {
-      const inp = document.getElementById('cmd');
-      const v = inp.value.trim();
-      if (!v) return;
-      addLog('OP', v);
-      inp.value = '';
-      if (v === 'clear') document.getElementById('log').innerHTML = '';
-      else if (v === 'help') addLog('SYS', 'Доступно: ping, status, clear');
-      else if (v === 'ping') addLog('SYS', 'PONG // Latency 1ms');
-      else if (v === 'status') addLog('SYS', 'All modules nominal. Host: GitHub Pages');
-      else addLog('CORE', 'Команда зафиксирована в локальной сессии.');
-    }
-  </script>
+  }
+</script>
 </body>
 </html>
