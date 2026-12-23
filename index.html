@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS CORE // SYSTEM</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #000; color: #e0e0e0; font-family: monospace; padding: 20px; display: flex; flex-direction: column; min-height: 100vh; }
+  .box { border: 1px solid #222; background: #050505; padding: 20px; max-width: 720px; width: 100%; margin: 0 auto; }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; padding-bottom: 15px; margin-bottom: 20px; }
+  .title { font-size: 20px; font-weight: bold; color: #fff; letter-spacing: 2px; }
+  .status { font-size: 12px; color: #888; border: 1px solid #333; padding: 4px 8px; }
+  .log { background: #000; border: 1px solid #1a1a1a; padding: 15px; height: 220px; overflow-y: auto; font-size: 13px; line-height: 1.6; color: #aaa; margin-bottom: 15px; }
+  .log div span { color: #fff; }
+  .controls { display: flex; gap: 10px; }
+  input { flex: 1; background: #000; border: 1px solid #333; color: #fff; padding: 10px; font-family: monospace; outline: none; }
+  input:focus { border-color: #666; }
+  button { background: #fff; color: #000; border: none; padding: 10px 18px; font-family: monospace; font-weight: bold; cursor: pointer; }
+  button:hover { background: #ccc; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="header">
+      <div class="title">NEXUS CORE</div>
+      <div class="status" id="clock">ONLINE // 00:00:00</div>
+    </div>
+    <div class="log" id="log">
+      <div><span>[SYSTEM]</span> Core initialized. Repository active.</div>
+      <div><span>[NODE]</span> Operator linked. Awaiting directives...</div>
+    </div>
+    <div class="controls">
+      <input type="text" id="cmd" placeholder="Введите команду (help, clear, ping)..." onkeydown="if(event.key==='Enter') run()">
+      <button onclick="run()">EXEC</button>
+    </div>
+  </div>
+  <script>
+    setInterval(() => {
+      document.getElementById('clock').innerText = 'ONLINE // ' + new Date().toTimeString().split(' ')[0];
+    }, 1000);
+    function addLog(tag, text) {
+      const l = document.getElementById('log');
+      l.innerHTML += `<div><span>[${tag}]</span> ${text}</div>`;
+      l.scrollTop = l.scrollHeight;
+    }
+    function run() {
+      const inp = document.getElementById('cmd');
+      const v = inp.value.trim();
+      if (!v) return;
+      addLog('OP', v);
+      inp.value = '';
+      if (v === 'clear') document.getElementById('log').innerHTML = '';
+      else if (v === 'help') addLog('SYS', 'Доступно: ping, status, clear');
+      else if (v === 'ping') addLog('SYS', 'PONG // Latency 1ms');
+      else if (v === 'status') addLog('SYS', 'All modules nominal. Host: GitHub Pages');
+      else addLog('CORE', 'Команда зафиксирована в локальной сессии.');
+    }
+  </script>
+</body>
+</html>
