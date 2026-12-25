@@ -1,6 +1,6 @@
 # NEXUS CORE
 
-Autonomous Web Terminal, Bot Engine & Utility Hub.
+Autonomous Web Terminal, Bot Engines & Utility Hub.
 
 ### Active Modules (`v3.0`)
 * **TERMINAL** — Local command executor (`ping`, `modules`, `time`, `clear`).
@@ -12,6 +12,8 @@ Autonomous Web Terminal, Bot Engine & Utility Hub.
 ### Core Files
 * `index.html` — Pure-black autonomous web interface (`v3.0`).
 * `bot.py` — Modular Discord AI bot engine with channel lock & OpenRouter support.
+* `cinema.py` — 24/7 YouTube randomizer & Discord voice/stream presence engine.
+* `requirements.txt` — Python dependencies for bot and voice modules.
 
 ### Live Node
 Access interface: [nexuscore-ai.github.io/nexus-core](https://github.io)
