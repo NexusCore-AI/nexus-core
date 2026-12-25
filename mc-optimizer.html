@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS // MC SERVER OPTIMIZER</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #000; color: #e0e0e0; font-family: monospace; padding: 15px; display: flex; justify-content: center; }
+  .box { border: 1px solid #222; background: #050505; padding: 18px; max-width: 760px; width: 100%; }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; padding-bottom: 12px; margin-bottom: 15px; }
+  .title { font-size: 16px; font-weight: bold; color: #fff; letter-spacing: 1px; }
+  a { color: #888; text-decoration: none; font-size: 12px; border: 1px solid #333; padding: 4px 8px; }
+  a:hover { color: #fff; border-color: #666; }
+  .row { display: flex; gap: 10px; margin-bottom: 12px; align-items: center; }
+  select, button { background: #000; border: 1px solid #333; color: #fff; padding: 10px; font-family: monospace; font-size: 12px; }
+  button { background: #fff; color: #000; font-weight: bold; cursor: pointer; border: none; }
+  button:hover { background: #ccc; }
+  .out { background: #000; border: 1px dashed #333; padding: 12px; color: #fff; font-size: 12px; word-break: break-all; white-space: pre-wrap; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="header">
+      <div class="title">NEXUS // MC FLAGS & CONFIG</div>
+      <a href="index.html">← TERMINAL</a>
+    </div>
+    <div class="row">
+      <select id="ram">
+        <option value="2">2 GB RAM (Минимальный хост)</option>
+        <option value="4" selected>4 GB RAM (Стандарт Paper/Purpur)</option>
+        <option value="6">6 GB RAM (Средний сервер)</option>
+        <option value="8">8 GB RAM (Тяжелая сборка)</option>
+      </select>
+      <button onclick="build()">СГЕНЕРИРОВАТЬ И СКОПИРОВАТЬ</button>
+    </div>
+    <div class="out" id="res">Выбери объем ОЗУ и нажми кнопку...</div>
+  </div>
+<script>
+  function build() {
+    const r = parseInt(document.getElementById('ram').value);
+    const mb = r * 1024;
+    const flags = `java -Xms${mb}M -Xmx${mb}M --add-modules=jdk.incubator.vector -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -Dusing.aikars.flags=https://emc.gs -Daikars.new.flags=true -jar server.jar --nogui`;
+    const props = `\n\n# Оптимальные лимиты server.properties:\nview-distance=7\nsimulation-distance=5\nnetwork-compression-threshold=256\nsync-chunk-writes=false`;
+    const full = flags + props;
+    document.getElementById('res').innerText = full;
+    navigator.clipboard.writeText(flags);
+  }
+</script>
+</body>
+</html>
