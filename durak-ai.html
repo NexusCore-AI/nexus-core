@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS // DURAK AI ARENA</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #000; color: #e0e0e0; font-family: monospace; padding: 15px; display: flex; justify-content: center; }
+  .box { border: 1px solid #222; background: #050505; padding: 18px; max-width: 780px; width: 100%; }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; padding-bottom: 12px; margin-bottom: 15px; }
+  .title { font-size: 16px; font-weight: bold; color: #fff; letter-spacing: 1px; }
+  a { color: #888; text-decoration: none; font-size: 12px; border: 1px solid #333; padding: 4px 8px; }
+  .stats { display: flex; justify-content: space-between; background: #000; border: 1px solid #1f1f1f; padding: 10px; margin-bottom: 12px; font-size: 12px; }
+  .table { background: #000; border: 1px dashed #333; padding: 12px; min-height: 110px; margin-bottom: 12px; }
+  .cards { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .card { border: 1px solid #444; padding: 4px 7px; font-size: 13px; background: #0a0a0a; }
+  .red { color: #ff5555; border-color: #552222; }
+  .log { background: #000; border: 1px solid #1a1a1a; padding: 10px; height: 150px; overflow-y: auto; font-size: 11px; color: #999; margin-bottom: 12px; }
+  .row { display: flex; gap: 8px; }
+  button { background: #fff; color: #000; border: none; padding: 10px 14px; font-family: monospace; font-weight: bold; cursor: pointer; font-size: 12px; }
+  button:hover { background: #ccc; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="header">
+      <div class="title">NEXUS // DURAK AI ARENA</div>
+      <a href="index.html">← TERMINAL</a>
+    </div>
+    <div class="stats">
+      <div id="sAlpha">ALPHA WINS: 0</div>
+      <div id="sDeck">КОЛОДА: 36 | КОЗЫРЬ: -</div>
+      <div id="sBeta">BETA WINS: 0</div>
+    </div>
+    <div class="table">
+      <div style="font-size:11px;color:#666;">СТОЛ / ТЕКУЩИЙ РАЗМЕН:</div>
+      <div class="cards" id="board"></div>
+      <div style="font-size:11px;color:#666;margin-top:10px;">РУКА NEXUS-ALPHA (УМНЫЙ ПОДСЧЕТ):</div>
+      <div class="cards" id="handA"></div>
+    </div>
+    <div class="log" id="log"></div>
+    <div class="row">
+      <button onclick="step()">СДЕЛАТЬ ХОД ИИ</button>
+      <button onclick="autoPlay()">АВТО-СИМУЛЯЦИЯ (10 ПАРТИЙ)</button>
+      <button onclick="initGame()">НОВАЯ ПАРТИЯ</button>
+    </div>
+  </div>
+<script>
+  const SUITS = ['♠', '♣', '♥', '♦'];
+  const RANKS = [6, 7, 8, 9, 10, 11, 12, 13, 14];
+  const NAMES = {11:'J', 12:'Q', 13:'K', 14:'A'};
+  let deck = [], trump = '', handA = [], handB = [], board = [], turnA = true, winsA = 0, winsB = 0;
+
+  const fmt = c => (NAMES[c.r] || c.r) + c.s;
+  const isRed = s => s === '♥' || s === '♦';
+  const weight = c => c.r + (c.s === trump ? 20 : 0);
+
+  function log(t) {
+    const l = document.getElementById('log');
+    l.innerHTML += `<div>> ${t}</div>`;
+    l.scrollTop = l.scrollHeight;
+  }
+
+  function render() {
+    document.getElementById('sAlpha').innerText = `ALPHA WINS: ${winsA}`;
+    document.getElementById('sBeta').innerText = `BETA WINS: ${winsB}`;
+    document.getElementById('sDeck').innerText = `КОЛОДА: ${deck.length} | КОЗЫРЬ: ${trump}`;
+    document.getElementById('board').innerHTML = board.map(c => `<div class="card ${isRed(c.s)?'red':''}">${fmt(c)}</div>`).join('');
+    document.getElementById('handA').innerHTML = handA.map(c => `<div class="card ${isRed(c.s)?'red':''}">${fmt(c)}</div>`).join('');
+  }
+
+  function refill() {
+    while (handA.length < 6 && deck.length) handA.push(deck.pop());
+    while (handB.length < 6 && deck.length) handB.push(deck.pop());
+  }
+
+  function initGame() {
+    deck = [];
+    for (let s of SUITS) for (let r of RANKS) deck.push({s, r});
+    deck.sort(() => Math.random() - 0.5);
+    trump = deck[0].s;
+    handA = []; handB = []; board = []; turnA = true;
+    refill();
+    document.getElementById('log').innerHTML = '';
+    log(`Новая партия. Козырь: ${trump}`);
+    render();
+  }
+
+  function canBeat(atk, def) {
+    if (def.s === atk.s && def.r > atk.r) return true;
+    if (def.s === trump && atk.s !== trump) return true;
+    return false;
+  }
+
+  function step() {
+    if (!handA.length && !deck.length) { winsA++; log('NEXUS-ALPHA ПОБЕДИЛ!'); initGame(); return; }
+    if (!handB.length && !deck.length) { winsB++; log('NEXUS-BETA ПОБЕДИЛ!'); initGame(); return; }
+
+    let atkHand = turnA ? handA : handB;
+    let defHand = turnA ? handB : handA;
+    let atkName = turnA ? 'ALPHA' : 'BETA';
+    let defName = turnA ? 'BETA' : 'ALPHA';
+
+    atkHand.sort((a, b) => weight(a) - weight(b));
+    let atkCard = atkHand.shift();
+    board = [atkCard];
+
+    let candidates = defHand.filter(c => canBeat(atkCard, c)).sort((a, b) => weight(a) - weight(b));
+    if (candidates.length && (deck.length > 0 || weight(candidates[0]) < 32)) {
+      let defCard = candidates[0];
+      defHand.splice(defHand.indexOf(defCard), 1);
+      board.push(defCard);
+      log(`${atkName} ходит [${fmt(atkCard)}] -> ${defName} бьет [${fmt(defCard)}]. Бито.`);
+      turnA = !turnA;
+    } else {
+      defHand.push(atkCard);
+      log(`${atkName} ходит [${fmt(atkCard)}] -> ${defName} забирает карту.`);
+    }
+    refill();
+    render();
+  }
+
+  function autoPlay() {
+    let target = winsA + winsB + 10;
+    let guard = 0;
+    while ((winsA + winsB) < target && guard < 1000) { step(); guard++; }
+  }
+
+  initGame();
+</script>
+</body>
+</html>
