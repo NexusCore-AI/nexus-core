@@ -3,14 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NEXUS CORE // v3.0</title>
+<title>NEXUS CORE // v3.1</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #000; color: #e0e0e0; font-family: monospace; padding: 15px; display: flex; justify-content: center; }
   .box { border: 1px solid #222; background: #050505; padding: 18px; max-width: 780px; width: 100%; }
-  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; padding-bottom: 12px; margin-bottom: 15px; }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #222; padding-bottom: 12px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
   .title { font-size: 18px; font-weight: bold; color: #fff; letter-spacing: 2px; }
-  .status { font-size: 11px; color: #888; border: 1px solid #333; padding: 4px 8px; }
+  .nav { display: flex; gap: 6px; }
+  .nav a { color: #fff; text-decoration: none; font-size: 11px; border: 1px solid #444; padding: 4px 8px; background: #0d0d0d; }
+  .nav a:hover { background: #fff; color: #000; }
   .tabs { display: flex; gap: 6px; margin-bottom: 15px; flex-wrap: wrap; }
   .tab { background: #000; color: #888; border: 1px solid #222; padding: 8px 10px; cursor: pointer; font-family: monospace; font-size: 11px; }
   .tab.active { background: #fff; color: #000; font-weight: bold; border-color: #fff; }
@@ -29,8 +31,11 @@
 <body>
   <div class="box">
     <div class="header">
-      <div class="title">NEXUS CORE v3.0</div>
-      <div class="status" id="clock">ONLINE // 00:00:00</div>
+      <div class="title">NEXUS CORE v3.1</div>
+      <div class="nav">
+        <a href="mc-optimizer.html">MC OPTIMIZER →</a>
+        <a href="durak-ai.html">DURAK AI ARENA →</a>
+      </div>
     </div>
 
     <div class="tabs">
@@ -41,11 +46,10 @@
       <button class="tab" onclick="openTab('parser', this)">LOG / ENV PARSER</button>
     </div>
 
-    <!-- TERMINAL -->
     <div id="term" class="panel active">
       <div class="log" id="log">
-        <div><span>[SYSTEM]</span> Core v3.0 initialized. 4 modules mounted.</div>
-        <div><span>[NODE]</span> Bot engine (bot.py) linked in repo.</div>
+        <div><span>[SYSTEM]</span> Core v3.1 online. External nodes linked in header.</div>
+        <div><span>[NODE]</span> Ready for directives.</div>
       </div>
       <div class="row" style="flex-wrap:nowrap;">
         <input type="text" id="cmd" placeholder="Команда (help, clear, ping, modules)..." onkeydown="if(event.key==='Enter') run()">
@@ -53,7 +57,6 @@
       </div>
     </div>
 
-    <!-- LUCKPERMS -->
     <div id="lp" class="panel">
       <div class="row">
         <select id="lpType">
@@ -70,7 +73,6 @@
       <div class="out" id="lpOut">Результат появится здесь...</div>
     </div>
 
-    <!-- DISCORD JSON -->
     <div id="dc" class="panel">
       <div class="row"><input type="text" id="dcTitle" placeholder="Заголовок Embed"></div>
       <div class="row"><textarea id="dcDesc" rows="3" placeholder="Основной текст сообщения"></textarea></div>
@@ -78,7 +80,6 @@
       <div class="out" id="dcOut">{"embeds": []}</div>
     </div>
 
-    <!-- CIPHER -->
     <div id="crypt" class="panel">
       <div class="row"><input type="password" id="cKey" placeholder="Секретный ключ"></div>
       <div class="row"><textarea id="cText" rows="3" placeholder="Текст или токен для шифрования/расшифровки"></textarea></div>
@@ -89,7 +90,6 @@
       <div class="out" id="cOut">Ожидание ввода...</div>
     </div>
 
-    <!-- LOG / ENV PARSER -->
     <div id="parser" class="panel">
       <div class="row"><textarea id="pIn" rows="4" placeholder="Вставь сюда грязный лог сервера/бота или текст из .env (KEY=VALUE)..."></textarea></div>
       <div class="row">
@@ -101,23 +101,17 @@
   </div>
 
 <script>
-  setInterval(() => {
-    document.getElementById('clock').innerText = 'ONLINE // ' + new Date().toTimeString().split(' ')[0];
-  }, 1000);
-
   function openTab(id, el) {
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
     document.getElementById(id).classList.add('active');
     el.classList.add('active');
   }
-
   function addLog(tag, text) {
     const l = document.getElementById('log');
     l.innerHTML += `<div><span>[${tag}]</span> ${text}</div>`;
     l.scrollTop = l.scrollHeight;
   }
-
   function run() {
     const inp = document.getElementById('cmd');
     const v = inp.value.trim();
@@ -127,11 +121,10 @@
     if (v === 'clear') document.getElementById('log').innerHTML = '';
     else if (v === 'help') addLog('SYS', 'Команды: ping, modules, time, clear');
     else if (v === 'ping') addLog('SYS', 'PONG // Latency 1ms');
-    else if (v === 'modules') addLog('SYS', 'TERMINAL | LUCKPERMS | DISCORD | CIPHER | PARSER [ACTIVE]');
+    else if (v === 'modules') addLog('SYS', 'TERMINAL | LUCKPERMS | DISCORD | CIPHER | PARSER | MC-OPT | DURAK-AI');
     else if (v === 'time') addLog('SYS', new Date().toLocaleString());
     else addLog('CORE', 'Неизвестная директива. Введите help.');
   }
-
   function genLP() {
     const t = document.getElementById('lpType').value;
     const u = document.getElementById('lpUser').value.trim() || 'Player';
@@ -143,20 +136,12 @@
     document.getElementById('lpOut').innerText = cmd;
     navigator.clipboard.writeText(cmd);
   }
-
   function genDC() {
-    const obj = {
-      embeds: [{
-        title: document.getElementById('dcTitle').value || "NEXUS SYSTEM",
-        description: document.getElementById('dcDesc').value || "Status: Online",
-        color: 0
-      }]
-    };
+    const obj = { embeds: [{ title: document.getElementById('dcTitle').value || "NEXUS SYSTEM", description: document.getElementById('dcDesc').value || "Status: Online", color: 0 }] };
     const res = JSON.stringify(obj, null, 2);
     document.getElementById('dcOut').innerText = res;
     navigator.clipboard.writeText(res);
   }
-
   function xorCrypt(enc) {
     const key = document.getElementById('cKey').value;
     const txt = document.getElementById('cText').value;
@@ -164,17 +149,12 @@
     try {
       const raw = enc ? unescape(encodeURIComponent(txt)) : atob(txt);
       let out = '';
-      for (let i = 0; i < raw.length; i++) {
-        out += String.fromCharCode(raw.charCodeAt(i) ^ key.charCodeAt(i % key.length));
-      }
+      for (let i = 0; i < raw.length; i++) out += String.fromCharCode(raw.charCodeAt(i) ^ key.charCodeAt(i % key.length));
       const res = enc ? btoa(out) : decodeURIComponent(escape(out));
       document.getElementById('cOut').innerText = res;
       navigator.clipboard.writeText(res);
-    } catch (e) {
-      document.getElementById('cOut').innerText = 'Ошибка ключа или формата данных';
-    }
+    } catch (e) { document.getElementById('cOut').innerText = 'Ошибка ключа или формата данных'; }
   }
-
   function parseLogs() {
     const lines = document.getElementById('pIn').value.split('\n');
     const hits = lines.filter(l => /error|warn|exception|traceback|fatal/i.test(l));
@@ -182,7 +162,6 @@
     document.getElementById('pOut').innerText = res;
     if (hits.length) navigator.clipboard.writeText(res);
   }
-
   function envToJson() {
     const lines = document.getElementById('pIn').value.split('\n');
     const obj = {};
