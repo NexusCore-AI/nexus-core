@@ -6,9 +6,11 @@ from discord.ext import commands
 import yt_dlp
 
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN", "YOUR_BOT_TOKEN")
-VOICE_CHANNEL_ID = 123456789012345678  # Впиши ID голосового канала «Кинотеатр»
-TEXT_CHANNEL_ID = 123456789012345678   # Впиши ID текстового чата для карточек эфира
-CHANNEL_URL = "https://youtube.com"
+VOICE_CHANNEL_ID = 123456789012345678  # ID голосового канала «Кинотеатр»
+TEXT_CHANNEL_ID = 123456789012345678   # ID текстового канала для карточек эфира
+
+YT_BASE = "https://youtube.com"
+CHANNEL_URL = YT_BASE + "/@Kompot/videos"
 
 intents = discord.Intents.default()
 bot = commands.Bot(command_prefix="!", intents=intents)
@@ -21,16 +23,19 @@ def fetch_all_videos():
     }
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         info = ydl.extract_info(CHANNEL_URL, download=False)
-        return [
-            {
-                "id": entry["id"],
+        videos = []
+        for entry in info.get("entries", []):
+            vid = entry.get("id")
+            if not vid:
+                continue
+            videos.append({
+                "id": vid,
                 "title": entry.get("title", "Видео Компота"),
                 "duration": entry.get("duration") or 900,
-                "url": f"https://youtube.com{entry['id']}",
-                "thumb": f"https://ytimg.com{entry['id']}/maxresdefault.jpg"
-            }
-            for entry in info.get("entries", []) if entry.get("id")
-        ]
+                "url": YT_BASE + "/watch?v=" + vid,
+                "thumb": "https://ytimg.com" + vid + "/hqdefault.jpg"
+            })
+        return videos
 
 async def cinema_loop():
     await bot.wait_until_ready()
